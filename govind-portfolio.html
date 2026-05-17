@@ -1,0 +1,2348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>Govind Sharma — Software Developer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap"
+        rel="stylesheet" />
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --indigo: #4f3ef5;
+            --indigo-l: #7c6dfa;
+            --indigo-d: #2d1fa8;
+            --pink: #ff1f6e;
+            --pink-l: #ff5a96;
+            --cyan: #00d4ff;
+            --cyan-l: #6ee8ff;
+            --amber: #ffb300;
+            --amber-l: #ffd166;
+            --bg: #05050e;
+            --bg2: #09091a;
+            --bg3: #0f0f24;
+            --bg4: #15152e;
+            --text: #eceaff;
+            --text-m: #9994d4;
+            --text-d: #5a558a;
+            --fh: 'Syne', sans-serif;
+            --fb: 'DM Sans', sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--fb);
+            overflow-x: hidden;
+            cursor: none;
+            -webkit-font-smoothing: antialiased
+        }
+
+        /* LOADER */
+        #loader {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            background: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 1.8rem;
+            transition: opacity 0.9s ease, visibility 0.9s ease
+        }
+
+        #loader.out {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none
+        }
+
+        .lo-name {
+            font-family: var(--fh);
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 800;
+            background: linear-gradient(120deg, var(--indigo-l), var(--pink), var(--cyan), var(--amber), var(--indigo-l));
+            background-size: 400% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 2s linear infinite;
+            letter-spacing: -0.02em
+        }
+
+        .lo-sub {
+            font-family: var(--fb);
+            font-size: 0.8rem;
+            color: var(--text-d);
+            letter-spacing: 0.25em;
+            text-transform: uppercase
+        }
+
+        .lo-track {
+            width: 220px;
+            height: 2px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 99px;
+            overflow: hidden
+        }
+
+        .lo-fill {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            background: linear-gradient(90deg, var(--indigo-l), var(--pink), var(--cyan));
+            animation: lfill 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards 0.1s
+        }
+
+        @keyframes lfill {
+            0% {
+                width: 0
+            }
+
+            60% {
+                width: 70%
+            }
+
+            100% {
+                width: 100%
+            }
+        }
+
+        /* CURSOR */
+        #cd {
+            position: fixed;
+            z-index: 9999;
+            pointer-events: none;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan), 0 0 22px var(--cyan), 0 0 44px rgba(0, 212, 255, 0.35);
+            transform: translate(-50%, -50%);
+            transition: width 0.2s, height 0.2s, background 0.2s, box-shadow 0.2s
+        }
+
+        #cr {
+            position: fixed;
+            z-index: 9998;
+            pointer-events: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(0, 212, 255, 0.5);
+            transform: translate(-50%, -50%);
+            transition: width 0.25s, height 0.25s, border-color 0.25s
+        }
+
+        body.ch #cd {
+            width: 14px;
+            height: 14px;
+            background: var(--pink);
+            box-shadow: 0 0 10px var(--pink), 0 0 28px var(--pink)
+        }
+
+        body.ch #cr {
+            width: 56px;
+            height: 56px;
+            border-color: rgba(255, 31, 110, 0.65)
+        }
+
+        /* CANVAS */
+        #bgc {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none
+        }
+
+        /* NAV */
+        #nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 500;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.1rem 5%;
+            backdrop-filter: blur(20px);
+            background: rgba(5, 5, 14, 0.72);
+            border-bottom: 1px solid rgba(79, 62, 245, 0.1);
+            transition: padding 0.3s, border-color 0.3s
+        }
+
+        #nav.sc {
+            padding: 0.75rem 5%;
+            border-bottom-color: rgba(79, 62, 245, 0.28)
+        }
+
+        .nlogo {
+            font-family: var(--fh);
+            font-weight: 800;
+            font-size: 1.5rem;
+            background: linear-gradient(135deg, var(--indigo-l), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-decoration: none
+        }
+
+        .nlinks {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            list-style: none
+        }
+
+        .nlinks a {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text-m);
+            text-decoration: none;
+            position: relative;
+            padding-bottom: 3px;
+            transition: color 0.3s
+        }
+
+        .nlinks a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 1.5px;
+            background: linear-gradient(90deg, var(--pink), var(--cyan));
+            transition: width 0.35s
+        }
+
+        .nlinks a:hover {
+            color: var(--text)
+        }
+
+        .nlinks a:hover::after {
+            width: 100%
+        }
+
+        .ncta {
+            background: linear-gradient(135deg, var(--indigo), var(--pink)) !important;
+            color: #fff !important;
+            padding: 0.45rem 1.2rem;
+            border-radius: 99px;
+            font-weight: 600 !important;
+            transition: opacity 0.3s, transform 0.3s !important
+        }
+
+        .ncta::after {
+            display: none !important
+        }
+
+        .ncta:hover {
+            opacity: 0.85;
+            transform: translateY(-2px)
+        }
+
+        .hbg {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px
+        }
+
+        .hbg span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: var(--text);
+            border-radius: 2px;
+            transition: 0.3s
+        }
+
+        .hbg.op span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg)
+        }
+
+        .hbg.op span:nth-child(2) {
+            opacity: 0
+        }
+
+        .hbg.op span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg)
+        }
+
+        .mmenu {
+            display: none;
+            position: fixed;
+            top: 60px;
+            left: 0;
+            right: 0;
+            z-index: 499;
+            background: rgba(9, 9, 26, 0.98);
+            backdrop-filter: blur(20px);
+            padding: 1.5rem 5% 2rem;
+            border-bottom: 1px solid rgba(79, 62, 245, 0.15);
+            flex-direction: column;
+            gap: 1.2rem
+        }
+
+        .mmenu.op {
+            display: flex
+        }
+
+        .mmenu a {
+            font-size: 1rem;
+            color: var(--text-m);
+            text-decoration: none;
+            padding: 0.3rem 0;
+            transition: color 0.2s
+        }
+
+        .mmenu a:hover {
+            color: var(--cyan)
+        }
+
+        /* SECTIONS */
+        section {
+            position: relative;
+            z-index: 1;
+            padding: 6rem 5%
+        }
+
+        .si {
+            max-width: 1200px;
+            margin: 0 auto
+        }
+
+        .ey {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--pink);
+            margin-bottom: 0.75rem
+        }
+
+        .ey::before {
+            content: '';
+            display: block;
+            width: 18px;
+            height: 1.5px;
+            background: var(--pink)
+        }
+
+        .stitle {
+            font-family: var(--fh);
+            font-size: clamp(1.9rem, 4vw, 3rem);
+            font-weight: 800;
+            line-height: 1.05;
+            letter-spacing: -0.02em;
+            margin-bottom: 3rem
+        }
+
+        /* REVEAL */
+        .rv {
+            opacity: 0;
+            transition: opacity 0.75s cubic-bezier(0.4, 0, 0.2, 1), transform 0.75s cubic-bezier(0.4, 0, 0.2, 1)
+        }
+
+        .rv.up {
+            transform: translateY(55px)
+        }
+
+        .rv.lf {
+            transform: translateX(-65px)
+        }
+
+        .rv.rt {
+            transform: translateX(65px)
+        }
+
+        .rv.sc2 {
+            transform: scale(0.88)
+        }
+
+        .rv.vis {
+            opacity: 1;
+            transform: none
+        }
+
+        .d1 {
+            transition-delay: 0.1s
+        }
+
+        .d2 {
+            transition-delay: 0.2s
+        }
+
+        .d3 {
+            transition-delay: 0.3s
+        }
+
+        .d4 {
+            transition-delay: 0.4s
+        }
+
+        /* HERO */
+        #hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding-top: 90px
+        }
+
+        .hw {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 4rem;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%
+        }
+
+        .hgreet {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--cyan);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 1.1rem;
+            opacity: 0;
+            animation: fup 0.7s 1.5s forwards
+        }
+
+        .hgreet .hgd {
+            width: 6px;
+            height: 6px;
+            background: var(--cyan);
+            border-radius: 50%;
+            animation: pdot 2s infinite
+        }
+
+        @keyframes pdot {
+
+            0%,
+            100% {
+                opacity: 1;
+                transform: scale(1)
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(0.6)
+            }
+        }
+
+        .hname {
+            font-family: var(--fh);
+            font-size: clamp(3rem, 7.5vw, 6.5rem);
+            font-weight: 800;
+            line-height: 0.95;
+            letter-spacing: -0.03em;
+            background: linear-gradient(120deg, #fff 0%, var(--indigo-l) 20%, var(--pink) 40%, var(--cyan) 60%, var(--amber) 80%, #fff 100%);
+            background-size: 300% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 5s linear infinite, fup 0.8s 1.7s both;
+            margin-bottom: 1rem
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 0% center
+            }
+
+            100% {
+                background-position: 300% center
+            }
+        }
+
+        .hrole {
+            font-family: var(--fh);
+            font-size: clamp(1rem, 2.2vw, 1.5rem);
+            font-weight: 600;
+            color: var(--text-m);
+            margin-bottom: 1.4rem;
+            opacity: 0;
+            animation: fup 0.7s 1.9s forwards
+        }
+
+        .hrole .hl {
+            background: linear-gradient(90deg, var(--pink), var(--amber));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .hdesc {
+            font-size: 1rem;
+            line-height: 1.85;
+            color: var(--text-m);
+            max-width: 530px;
+            margin-bottom: 2.2rem;
+            opacity: 0;
+            animation: fup 0.7s 2.1s forwards
+        }
+
+        .hbtns {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            opacity: 0;
+            animation: fup 0.7s 2.3s forwards
+        }
+
+        .btn {
+            font-family: var(--fh);
+            font-size: 0.875rem;
+            font-weight: 700;
+            padding: 0.8rem 1.8rem;
+            border-radius: 99px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s
+        }
+
+        .bp {
+            background: linear-gradient(135deg, var(--indigo), var(--pink));
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(255, 31, 110, 0.3)
+        }
+
+        .bp:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 32px rgba(255, 31, 110, 0.5)
+        }
+
+        .bg {
+            background: transparent;
+            color: var(--cyan);
+            border: 1.5px solid rgba(0, 212, 255, 0.4)
+        }
+
+        .bg:hover {
+            background: rgba(0, 212, 255, 0.08);
+            transform: translateY(-3px);
+            border-color: var(--cyan)
+        }
+
+        /* FLOAT CARD */
+        .fcrd {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(79, 62, 245, 0.25);
+            border-radius: 18px;
+            padding: 1.4rem 1.8rem;
+            backdrop-filter: blur(12px);
+            margin-top: 2rem;
+            max-width: 300px;
+            animation: f3d 7s ease-in-out infinite, fup 0.8s 2.5s both;
+            transform-style: preserve-3d;
+            box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04) inset, 0 20px 40px rgba(0, 0, 0, 0.4)
+        }
+
+        @keyframes f3d {
+            0% {
+                transform: translateY(0) rotateX(0deg) rotateY(0deg)
+            }
+
+            20% {
+                transform: translateY(-10px) rotateX(3deg) rotateY(-5deg)
+            }
+
+            40% {
+                transform: translateY(-6px) rotateX(-2deg) rotateY(6deg)
+            }
+
+            60% {
+                transform: translateY(-14px) rotateX(4deg) rotateY(-3deg)
+            }
+
+            80% {
+                transform: translateY(-4px) rotateX(-1deg) rotateY(4deg)
+            }
+
+            100% {
+                transform: translateY(0) rotateX(0deg) rotateY(0deg)
+            }
+        }
+
+        .fclb {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1rem
+        }
+
+        .fcr {
+            display: flex;
+            align-items: baseline;
+            gap: 0.5rem;
+            margin-bottom: 0.6rem
+        }
+
+        .fcn {
+            font-family: var(--fh);
+            font-size: 1.9rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--indigo-l), var(--pink));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1
+        }
+
+        .fcs {
+            font-size: 0.82rem;
+            color: var(--text-m)
+        }
+
+        .fcd {
+            height: 1px;
+            background: rgba(255, 255, 255, 0.06);
+            margin: 0.8rem 0
+        }
+
+        /* AVATAR + FLIP CARD */
+        .hr {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2rem;
+            opacity: 0;
+            animation: fup 0.8s 2s forwards
+        }
+
+        .avw {
+            position: relative;
+            width: 210px;
+            height: 210px
+        }
+
+        /* Flip container */
+        .flip-card {
+            width: 210px;
+            height: 210px;
+            perspective: 800px;
+            cursor: pointer;
+            position: relative;
+            z-index: 2
+        }
+
+        .flip-inner {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1)
+        }
+
+        .flip-card:hover .flip-inner {
+            transform: rotateY(180deg)
+        }
+
+        .flip-front,
+        .flip-back {
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden
+        }
+
+        /* FRONT — GS initials */
+        .flip-front {
+            background: linear-gradient(135deg, var(--indigo-d), var(--indigo), var(--pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--fh);
+            font-size: 4.5rem;
+            font-weight: 800;
+            color: #fff;
+            box-shadow: 0 0 0 3px rgba(255, 31, 110, 0.3), 0 0 50px rgba(79, 62, 245, 0.4);
+            letter-spacing: -0.02em
+        }
+
+        /* BACK — photo */
+        .flip-back {
+            transform: rotateY(180deg);
+            background: var(--bg3);
+            overflow: hidden;
+            box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.4), 0 0 50px rgba(0, 212, 255, 0.25)
+        }
+
+        .flip-back img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block
+        }
+
+        .flip-back .no-photo {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            color: var(--text-m);
+            font-size: 0.75rem;
+            text-align: center;
+            padding: 1rem;
+            border-radius: 50%
+        }
+
+        .flip-back .no-photo span {
+            font-size: 2rem
+        }
+
+        /* Tooltip hint on hover */
+        .flip-hint {
+            position: absolute;
+            bottom: -36px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--cyan);
+            letter-spacing: 0.1em;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            text-transform: uppercase;
+            pointer-events: none;
+        }
+
+        .flip-card:hover .flip-hint {
+            opacity: 1
+        }
+
+        /* Ripple rings */
+        .rng {
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px solid;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: rpls 3.5s ease-out infinite
+        }
+
+        .rng1 {
+            width: 235px;
+            height: 235px;
+            border-color: rgba(79, 62, 245, 0.55);
+            animation-delay: 0s
+        }
+
+        .rng2 {
+            width: 275px;
+            height: 275px;
+            border-color: rgba(255, 31, 110, 0.35);
+            animation-delay: 0.9s
+        }
+
+        .rng3 {
+            width: 315px;
+            height: 315px;
+            border-color: rgba(0, 212, 255, 0.2);
+            animation-delay: 1.8s
+        }
+
+        @keyframes rpls {
+            0% {
+                opacity: 1;
+                transform: translate(-50%, -50%) scale(0.85)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(-50%, -50%) scale(1.15)
+            }
+        }
+
+
+
+        /* MARQUEE */
+        #mqw {
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+            padding: 1.4rem 0;
+            background: var(--bg2);
+            border-top: 1px solid rgba(79, 62, 245, 0.12);
+            border-bottom: 1px solid rgba(79, 62, 245, 0.12)
+        }
+
+        .mqfl {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 100px;
+            z-index: 2;
+            background: linear-gradient(90deg, var(--bg2), transparent)
+        }
+
+        .mqfr {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 100px;
+            z-index: 2;
+            background: linear-gradient(-90deg, var(--bg2), transparent)
+        }
+
+        .mqt {
+            display: flex;
+            gap: 0;
+            white-space: nowrap;
+            animation: mqs 26s linear infinite
+        }
+
+        .mqt:hover {
+            animation-play-state: paused
+        }
+
+        .mqi {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0 1.8rem;
+            font-family: var(--fh);
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-d);
+            white-space: nowrap
+        }
+
+        .mqi .mqd {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .mqi span {
+            background: linear-gradient(90deg, var(--text-m), var(--text));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .mqi:nth-child(4n+1) .mqd {
+            background: var(--indigo-l)
+        }
+
+        .mqi:nth-child(4n+2) .mqd {
+            background: var(--pink)
+        }
+
+        .mqi:nth-child(4n+3) .mqd {
+            background: var(--cyan)
+        }
+
+        .mqi:nth-child(4n+0) .mqd {
+            background: var(--amber)
+        }
+
+        @keyframes mqs {
+            from {
+                transform: translateX(0)
+            }
+
+            to {
+                transform: translateX(-50%)
+            }
+        }
+
+        /* ABOUT */
+        #about {
+            background: var(--bg)
+        }
+
+        .agrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4rem;
+            align-items: start
+        }
+
+        .atext p {
+            font-size: 1rem;
+            line-height: 1.9;
+            color: var(--text-m);
+            margin-bottom: 1.1rem
+        }
+
+        .atext p:last-of-type {
+            margin: 0
+        }
+
+        .atext strong {
+            color: var(--text);
+            font-weight: 600
+        }
+
+        .achips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1.8rem
+        }
+
+        .ch {
+            font-size: 0.78rem;
+            font-weight: 500;
+            padding: 0.32rem 0.9rem;
+            border-radius: 99px
+        }
+
+        .chi {
+            background: rgba(79, 62, 245, 0.14);
+            color: var(--indigo-l);
+            border: 1px solid rgba(79, 62, 245, 0.28)
+        }
+
+        .chp {
+            background: rgba(255, 31, 110, 0.1);
+            color: var(--pink-l);
+            border: 1px solid rgba(255, 31, 110, 0.22)
+        }
+
+        .chc {
+            background: rgba(0, 212, 255, 0.09);
+            color: var(--cyan-l);
+            border: 1px solid rgba(0, 212, 255, 0.2)
+        }
+
+        .cha {
+            background: rgba(255, 179, 0, 0.1);
+            color: var(--amber-l);
+            border: 1px solid rgba(255, 179, 0, 0.2)
+        }
+
+        .aright {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem
+        }
+
+        .icard {
+            background: var(--bg3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            padding: 1.4rem 1.8rem
+        }
+
+        .ich {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-family: var(--fh);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            color: var(--cyan);
+            margin-bottom: 1.2rem
+        }
+
+        .ichd {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 8px var(--cyan)
+        }
+
+        .edui {
+            padding: 0.9rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05)
+        }
+
+        .edui:last-child {
+            border: none;
+            padding-bottom: 0
+        }
+
+        .edun {
+            font-family: var(--fh);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem
+        }
+
+        .edum {
+            font-size: 0.82rem;
+            color: var(--text-m);
+            margin-bottom: 0.35rem
+        }
+
+        .edub {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--indigo), var(--indigo-l));
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 0.18rem 0.75rem;
+            border-radius: 99px
+        }
+
+        .dgrid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem
+        }
+
+        .dc {
+            background: var(--bg4);
+            border-radius: 10px;
+            padding: 0.8rem 1rem
+        }
+
+        .dcl {
+            font-size: 0.68rem;
+            color: var(--text-d);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.28rem
+        }
+
+        .dcv {
+            font-family: var(--fh);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text)
+        }
+
+        /* SKILLS */
+        #skills {
+            background: var(--bg2)
+        }
+
+        .sgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem
+        }
+
+        .skc {
+            background: var(--bg3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 18px;
+            padding: 1.8rem 2rem;
+            transition: border-color 0.3s, transform 0.3s
+        }
+
+        .skc:hover {
+            border-color: rgba(79, 62, 245, 0.35);
+            transform: translateY(-4px)
+        }
+
+        .skh {
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+            font-family: var(--fh);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.18em;
+            text-transform: uppercase;
+            margin-bottom: 1.4rem
+        }
+
+        .bi {
+            margin-bottom: 1.1rem
+        }
+
+        .bt {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.45rem
+        }
+
+        .bn {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--text)
+        }
+
+        .bp2 {
+            font-size: 0.78rem;
+            color: var(--text-d);
+            font-family: var(--fh);
+            font-weight: 600
+        }
+
+        .btr {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 99px;
+            overflow: hidden
+        }
+
+        .bf {
+            height: 100%;
+            width: 0;
+            border-radius: 99px;
+            transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1)
+        }
+
+        .bfi {
+            background: linear-gradient(90deg, var(--indigo-l), var(--pink))
+        }
+
+        .bfc {
+            background: linear-gradient(90deg, var(--cyan), var(--indigo-l))
+        }
+
+        .bfa {
+            background: linear-gradient(90deg, var(--amber), var(--pink))
+        }
+
+        .bfp {
+            background: linear-gradient(90deg, var(--pink), var(--amber))
+        }
+
+        .tcloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.5rem
+        }
+
+        .stag {
+            font-size: 0.75rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 99px;
+            font-weight: 500
+        }
+
+        .sti {
+            background: rgba(79, 62, 245, 0.14);
+            color: var(--indigo-l);
+            border: 1px solid rgba(79, 62, 245, 0.28)
+        }
+
+        .stc {
+            background: rgba(0, 212, 255, 0.09);
+            color: var(--cyan-l);
+            border: 1px solid rgba(0, 212, 255, 0.2)
+        }
+
+        .stp {
+            background: rgba(255, 31, 110, 0.1);
+            color: var(--pink-l);
+            border: 1px solid rgba(255, 31, 110, 0.22)
+        }
+
+        .sta {
+            background: rgba(255, 179, 0, 0.1);
+            color: var(--amber-l);
+            border: 1px solid rgba(255, 179, 0, 0.2)
+        }
+
+        /* PROJECTS */
+        #projects {
+            background: var(--bg)
+        }
+
+        .pgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.8rem
+        }
+
+        .pc {
+            background: var(--bg3);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 20px;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s, box-shadow 0.4s
+        }
+
+        .pc::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, var(--pink), var(--cyan), var(--amber), transparent);
+            transition: left 0.55s cubic-bezier(0.4, 0, 0.2, 1)
+        }
+
+        .pc:hover::before {
+            left: 100%
+        }
+
+        .pc:hover {
+            transform: translateY(-8px);
+            border-color: rgba(79, 62, 245, 0.4);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5), 0 0 40px rgba(79, 62, 245, 0.2)
+        }
+
+        .pc.ft {
+            grid-column: 1/-1
+        }
+
+        .pcin {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem
+        }
+
+        .pbadge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 0.28rem 0.8rem;
+            border-radius: 99px;
+            margin-bottom: 1.2rem
+        }
+
+        .pba {
+            background: rgba(255, 179, 0, 0.12);
+            color: var(--amber-l);
+            border: 1px solid rgba(255, 179, 0, 0.25)
+        }
+
+        .pbc {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--cyan-l);
+            border: 1px solid rgba(0, 212, 255, 0.22)
+        }
+
+        .pbn {
+            background: rgba(79, 62, 245, 0.15);
+            color: var(--indigo-l);
+            border: 1px solid rgba(79, 62, 245, 0.3)
+        }
+
+        .pname {
+            font-family: var(--fh);
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            letter-spacing: -0.01em
+        }
+
+        .pstk {
+            font-size: 0.8rem;
+            color: var(--cyan);
+            font-weight: 500;
+            margin-bottom: 1rem;
+            letter-spacing: 0.03em
+        }
+
+        .pdesc {
+            font-size: 0.875rem;
+            color: var(--text-m);
+            line-height: 1.8;
+            margin-bottom: 1rem
+        }
+
+        .pbl {
+            list-style: none;
+            margin-bottom: 1.4rem
+        }
+
+        .pbl li {
+            font-size: 0.82rem;
+            color: var(--text-m);
+            line-height: 1.7;
+            padding: 0.2rem 0 0.2rem 1.3rem;
+            position: relative
+        }
+
+        .pbl li::before {
+            content: '›';
+            position: absolute;
+            left: 0;
+            color: var(--pink);
+            font-size: 1rem;
+            line-height: 1.5;
+            font-weight: 700
+        }
+
+        .ptags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05)
+        }
+
+        /* CERTS */
+        #certs {
+            background: var(--bg2)
+        }
+
+        .cegrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.4rem
+        }
+
+        .cecd {
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+            background: var(--bg3);
+            border: 1px solid rgba(255, 179, 0, 0.15);
+            border-radius: 16px;
+            padding: 1.4rem 1.6rem;
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s
+        }
+
+        .cecd:hover {
+            transform: translateY(-4px);
+            border-color: rgba(255, 179, 0, 0.4);
+            box-shadow: 0 8px 30px rgba(255, 179, 0, 0.1)
+        }
+
+        .ceiw {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem
+        }
+
+        .ci1 {
+            background: linear-gradient(135deg, #c74634, #ef5350)
+        }
+
+        .ci2 {
+            background: linear-gradient(135deg, #1565c0, #42a5f5)
+        }
+
+        .ci3 {
+            background: linear-gradient(135deg, #6a1b9a, #ab47bc)
+        }
+
+        .cen {
+            font-family: var(--fh);
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 0.3rem
+        }
+
+        .cei {
+            font-size: 0.8rem;
+            color: var(--amber);
+            font-weight: 500;
+            margin-bottom: 0.25rem
+        }
+
+        .cey {
+            font-size: 0.75rem;
+            color: var(--text-d)
+        }
+
+        /* ACHIEVEMENTS */
+        #achievements {
+            background: var(--bg)
+        }
+
+        .achgrid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.4rem
+        }
+
+        .aca {
+            background: var(--bg3);
+            border: 1px solid rgba(0, 212, 255, 0.12);
+            border-radius: 16px;
+            padding: 1.6rem 1.8rem;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+            overflow: hidden
+        }
+
+        .aca::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--indigo-l), var(--cyan));
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s
+        }
+
+        .aca:hover::after {
+            transform: scaleX(1)
+        }
+
+        .aca:hover {
+            transform: translateY(-4px);
+            border-color: rgba(0, 212, 255, 0.35)
+        }
+
+        .acae {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+            display: block
+        }
+
+        .acat {
+            font-family: var(--fh);
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem
+        }
+
+        .acab {
+            font-size: 0.85rem;
+            color: var(--text-m);
+            line-height: 1.75
+        }
+
+        /* CONTACT */
+        #contact {
+            background: var(--bg2)
+        }
+
+        .conti {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center
+        }
+
+        .conti .ey {
+            justify-content: center
+        }
+
+        .conti .stitle {
+            margin-bottom: 1rem
+        }
+
+        .csub {
+            font-size: 1rem;
+            color: var(--text-m);
+            line-height: 1.8;
+            max-width: 500px;
+            margin: 0 auto 3rem
+        }
+
+        .caw {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 3.5rem
+        }
+
+        .cac {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--indigo-d), var(--indigo), var(--pink));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--fh);
+            font-size: 3rem;
+            font-weight: 800;
+            color: #fff;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 40px rgba(79, 62, 245, 0.4)
+        }
+
+        .crng {
+            position: absolute;
+            border-radius: 50%;
+            border: 1.5px solid;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: rpls 3.5s ease-out infinite
+        }
+
+        .crng1 {
+            width: 175px;
+            height: 175px;
+            border-color: rgba(255, 31, 110, 0.5);
+            animation-delay: 0s
+        }
+
+        .crng2 {
+            width: 210px;
+            height: 210px;
+            border-color: rgba(79, 62, 245, 0.35);
+            animation-delay: 0.9s
+        }
+
+        .crng3 {
+            width: 250px;
+            height: 250px;
+            border-color: rgba(0, 212, 255, 0.18);
+            animation-delay: 1.8s
+        }
+
+        .clinks {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1.1rem
+        }
+
+        .cl2 {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: var(--bg3);
+            border: 1px solid rgba(79, 62, 245, 0.2);
+            border-radius: 14px;
+            padding: 1.1rem 1.4rem;
+            text-decoration: none;
+            color: var(--text);
+            transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+            text-align: left
+        }
+
+        .cl2:hover {
+            transform: translateY(-5px);
+            border-color: var(--pink);
+            box-shadow: 0 0 40px rgba(255, 31, 110, 0.2)
+        }
+
+        .clico {
+            width: 42px;
+            height: 42px;
+            border-radius: 11px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0
+        }
+
+        .clico1 {
+            background: linear-gradient(135deg, #c62828, #ef5350)
+        }
+
+        .clico2 {
+            background: linear-gradient(135deg, #004e7c, #0288d1)
+        }
+
+        .clico3 {
+            background: linear-gradient(135deg, #1a1a2e, #4a4a6a)
+        }
+
+        .clico4 {
+            background: linear-gradient(135deg, var(--indigo-d), var(--pink))
+        }
+
+        .cll {
+            font-size: 0.7rem;
+            color: var(--text-d);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.2rem
+        }
+
+        .clv {
+            font-family: var(--fh);
+            font-size: 0.82rem;
+            font-weight: 600;
+            word-break: break-all
+        }
+
+        /* FOOTER */
+        footer {
+            position: relative;
+            z-index: 1;
+            padding: 1.8rem 5%;
+            text-align: center;
+            border-top: 1px solid rgba(79, 62, 245, 0.12);
+            font-size: 0.82rem;
+            color: var(--text-d)
+        }
+
+        footer span {
+            color: var(--pink);
+            font-weight: 600
+        }
+
+        .fl {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 0.6rem
+        }
+
+        .fl a {
+            color: var(--text-d);
+            text-decoration: none;
+            font-size: 0.78rem;
+            transition: color 0.2s
+        }
+
+        .fl a:hover {
+            color: var(--cyan)
+        }
+
+        @keyframes fup {
+            from {
+                opacity: 0;
+                transform: translateY(24px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* RESPONSIVE */
+        @media(max-width:960px) {
+            .hw {
+                grid-template-columns: 1fr;
+                text-align: center
+            }
+
+            .hgreet,
+            .hdesc,
+            .hbtns {
+                margin-left: auto;
+                margin-right: auto
+            }
+
+            .hbtns {
+                justify-content: center
+            }
+
+            .hr {
+                order: -1;
+                margin: 0 auto
+            }
+
+            .fcrd {
+                max-width: 100%;
+                margin: 0 auto
+            }
+
+            .agrid {
+                grid-template-columns: 1fr
+            }
+
+            .nlinks {
+                display: none
+            }
+
+            .hbg {
+                display: flex
+            }
+
+            .pc.ft .pcin {
+                grid-template-columns: 1fr
+            }
+        }
+
+        @media(max-width:600px) {
+            section {
+                padding: 4rem 5%
+            }
+
+            .clinks {
+                grid-template-columns: 1fr
+            }
+
+            .cegrid {
+                grid-template-columns: 1fr
+            }
+
+            .achgrid {
+                grid-template-columns: 1fr
+            }
+
+            .sgrid {
+                grid-template-columns: 1fr
+            }
+
+            .dgrid {
+                grid-template-columns: 1fr
+            }
+
+            .pgrid {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LOADER -->
+    <div id="loader">
+        <div class="lo-name">Govind.</div>
+        <div class="lo-sub">Portfolio Loading</div>
+        <div class="lo-track">
+            <div class="lo-fill"></div>
+        </div>
+    </div>
+
+    <!-- CURSOR -->
+    <div id="cd"></div>
+    <div id="cr"></div>
+
+    <!-- CANVAS -->
+    <canvas id="bgc"></canvas>
+
+    <!-- NAV -->
+    <nav id="nav">
+        <a class="nlogo" href="#hero">GS.</a>
+        <ul class="nlinks">
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#projects">Projects</a></li>
+            <li><a href="#certs">Certs</a></li>
+            <li><a href="#contact" class="ncta">Hire Me</a></li>
+        </ul>
+        <button class="hbg" id="hbg" aria-label="Menu">
+            <span></span><span></span><span></span>
+        </button>
+    </nav>
+    <div class="mmenu" id="mm">
+        <a href="#about">About</a>
+        <a href="#skills">Skills</a>
+        <a href="#projects">Projects</a>
+        <a href="#certs">Certifications</a>
+        <a href="#achievements">Achievements</a>
+        <a href="#contact">Contact</a>
+    </div>
+
+    <!-- ═══ HERO ═══ -->
+    <section id="hero">
+        <div class="hw">
+            <div>
+                <div class="hgreet"><span class="hgd"></span>Available for SDE Roles</div>
+                <h1 class="hname">Govind<br>Sharma</h1>
+                <div class="hrole"><span class="hl">Software Engineer</span> &amp; Full-Stack Builder</div>
+                <p class="hdesc">CS undergrad (2027) with deep roots in DSA, OS &amp; System Design. I architect
+                    scalable backends — from 20ms URL redirects to real-time disaster platforms — using C++, Java, React
+                    &amp; SQL.</p>
+                <div class="hbtns">
+                    <a href="#projects" class="btn bp">View Projects →</a>
+                    <a href="#contact" class="btn bg">Get in Touch</a>
+                </div>
+                <div class="fcrd">
+                    <div class="fclb">⚡ Quick Stats</div>
+                    <div class="fcr">
+                        <div class="fcn">3</div>
+                        <div class="fcs">Production Projects</div>
+                    </div>
+                    <div class="fcd"></div>
+                    <div class="fcr">
+                        <div class="fcn">7.42</div>
+                        <div class="fcs">CGPA · Chandigarh University</div>
+                    </div>
+                    <div class="fcd"></div>
+                    <div class="fcr">
+                        <div class="fcn">20ms</div>
+                        <div class="fcs">Redirect latency — SnipURL</div>
+                    </div>
+                    <div class="fcd"></div>
+                    <div class="fcr">
+                        <div class="fcn">200ms</div>
+                        <div class="fcs">Latency — Disaster Platform</div>
+                    </div>
+                </div>
+            </div>
+            <div class="hr">
+                <div class="avw">
+                    <div class="rng rng1"></div>
+                    <div class="rng rng2"></div>
+                    <div class="rng rng3"></div>
+                    <div class="flip-card" id="flip-card" title="Hover to see photo">
+                        <div class="flip-inner">
+                            <div class="flip-front">GS</div>
+                            <div class="flip-back" id="flip-back">
+                                <img src="data:image/jpeg;base64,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"
+                                    alt="Govind Sharma"
+                                    style="width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;" />
+                            </div>
+                        </div>
+                        <div class="flip-hint">📷 hover to flip</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div id="mqw">
+        <div class="mqfl"></div>
+        <div class="mqfr"></div>
+        <div class="mqt" id="mqt"></div>
+    </div>
+
+    <!-- ═══ ABOUT ═══ -->
+    <section id="about">
+        <div class="si">
+            <div class="agrid">
+                <div class="rv lf">
+                    <div class="ey">Who I Am</div>
+                    <h2 class="stitle">Building Systems<br>That Scale</h2>
+                    <div class="atext">
+                        <p>I'm a <strong>Computer Science undergraduate</strong> at Chandigarh University (graduating
+                            2027), driven by a passion for engineering reliable, high-quality software products that
+                            make a real difference.</p>
+                        <p>My expertise spans distributed backend systems, full-stack web applications, and real-time
+                            platforms. I've built projects achieving <strong>~20ms redirect latency</strong>, handling
+                            <strong>100+ concurrent incidents</strong>, and managing <strong>200+ authenticated
+                                users</strong>.</p>
+                        <p>I believe great software is built at the intersection of algorithmic thinking and clean
+                            architecture — and I bring both to every project.</p>
+                        <p>Currently seeking <strong>SDE opportunities</strong> where I can contribute to impactful
+                            engineering teams and grow rapidly.</p>
+                    </div>
+                    <div class="achips">
+                        <span class="ch chi">Backend Systems</span>
+                        <span class="ch chp">Full-Stack Dev</span>
+                        <span class="ch chc">System Design</span>
+                        <span class="ch cha">DSA Expert</span>
+                        <span class="ch chi">REST APIs</span>
+                        <span class="ch chp">Real-time Apps</span>
+                        <span class="ch chc">Distributed Caching</span>
+                        <span class="ch cha">Open to Work</span>
+                    </div>
+                </div>
+                <div class="aright rv rt d2">
+                    <div class="icard">
+                        <div class="ich">
+                            <div class="ichd"></div>Education
+                        </div>
+                        <div class="edui">
+                            <div class="edun">B.E. Computer Science &amp; Engineering</div>
+                            <div class="edum">Chandigarh University · 2023 – Present</div>
+                            <div class="edub">CGPA: 7.42</div>
+                        </div>
+                        <div class="edui">
+                            <div class="edun">Class XII</div>
+                            <div class="edum">Jawahar Navodaya Vidyalaya · 2021–22</div>
+                        </div>
+                    </div>
+                    <div class="icard">
+                        <div class="ich">
+                            <div class="ichd" style="background:var(--amber);box-shadow:0 0 8px var(--amber)"></div>
+                            Quick Info
+                        </div>
+                        <div class="dgrid">
+                            <div class="dc">
+                                <div class="dcl">Location</div>
+                                <div class="dcv">Chandigarh, IN</div>
+                            </div>
+                            <div class="dc">
+                                <div class="dcl">Graduating</div>
+                                <div class="dcv">2027</div>
+                            </div>
+                            <div class="dc">
+                                <div class="dcl">Seeking</div>
+                                <div class="dcv">SDE Role</div>
+                            </div>
+                            <div class="dc">
+                                <div class="dcl">Core Stack</div>
+                                <div class="dcv">C++ · Java · React</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="icard">
+                        <div class="ich">
+                            <div class="ichd" style="background:var(--pink);box-shadow:0 0 8px var(--pink)"></div>
+                            Research Publication
+                        </div>
+                        <p style="font-size:0.875rem;color:var(--text-m);line-height:1.75">Published <strong
+                                style="color:var(--text)">"RFID Based Attendance System"</strong> through <span
+                                style="color:var(--indigo-l);font-weight:600">Microsoft CMT</span>.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ SKILLS ═══ -->
+    <section id="skills">
+        <div class="si">
+            <div class="ey rv up">Technical Arsenal</div>
+            <h2 class="stitle rv up d1">Skills &amp; Technologies</h2>
+            <div class="sgrid">
+                <div class="skc rv lf d1">
+                    <div class="skh" style="color:var(--indigo-l)"><span>🚀</span> Languages</div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">C++</span><span class="bp2">92%</span></div>
+                        <div class="btr">
+                            <div class="bf bfi" data-w="92"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">Java</span><span class="bp2">85%</span></div>
+                        <div class="btr">
+                            <div class="bf bfi" data-w="85"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">JavaScript</span><span class="bp2">80%</span></div>
+                        <div class="btr">
+                            <div class="bf bfi" data-w="80"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">SQL</span><span class="bp2">84%</span></div>
+                        <div class="btr">
+                            <div class="bf bfi" data-w="84"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skc rv up d2">
+                    <div class="skh" style="color:var(--cyan)"><span>⚙️</span> Backend</div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">Spring Boot</span><span class="bp2">86%</span></div>
+                        <div class="btr">
+                            <div class="bf bfc" data-w="86"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">C++ Drogon</span><span class="bp2">82%</span></div>
+                        <div class="btr">
+                            <div class="bf bfc" data-w="82"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">Node.js / Express</span><span class="bp2">78%</span></div>
+                        <div class="btr">
+                            <div class="bf bfc" data-w="78"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">REST APIs + JWT</span><span class="bp2">90%</span></div>
+                        <div class="btr">
+                            <div class="bf bfc" data-w="90"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skc rv rt d3">
+                    <div class="skh" style="color:var(--amber)"><span>🛢️</span> Databases &amp; Caching</div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">MySQL / MariaDB</span><span class="bp2">87%</span></div>
+                        <div class="btr">
+                            <div class="bf bfa" data-w="87"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">Redis (Cache, Rate Limit)</span><span class="bp2">82%</span>
+                        </div>
+                        <div class="btr">
+                            <div class="bf bfa" data-w="82"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">MongoDB</span><span class="bp2">72%</span></div>
+                        <div class="btr">
+                            <div class="bf bfa" data-w="72"></div>
+                        </div>
+                    </div>
+                    <div class="bi">
+                        <div class="bt"><span class="bn">System Design</span><span class="bp2">80%</span></div>
+                        <div class="btr">
+                            <div class="bf bfa" data-w="80"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="skc rv lf d2" style="grid-column:1/-1">
+                    <div class="skh" style="color:var(--pink-l)"><span>🧠</span> Core CS &amp; Tools</div>
+                    <div class="tcloud">
+                        <span class="stag sti">Data Structures &amp; Algorithms</span>
+                        <span class="stag stc">Operating Systems</span>
+                        <span class="stag stp">DBMS</span>
+                        <span class="stag sta">OOP &amp; SOLID</span>
+                        <span class="stag sti">Computer Networks</span>
+                        <span class="stag stc">System Design</span>
+                        <span class="stag stp">SDLC</span>
+                        <span class="stag sta">React + HTML/CSS</span>
+                        <span class="stag sti">Docker</span>
+                        <span class="stag stc">Git / GitHub</span>
+                        <span class="stag stp">Linux (Ubuntu)</span>
+                        <span class="stag sta">Maven / CMake</span>
+                        <span class="stag sti">Socket.IO</span>
+                        <span class="stag stc">Cache-Aside Arch.</span>
+                        <span class="stag stp">JWT Authentication</span>
+                        <span class="stag sta">VS Code</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ PROJECTS ═══ -->
+    <section id="projects">
+        <div class="si">
+            <div class="ey rv up">What I've Built</div>
+            <h2 class="stitle rv up d1">Projects</h2>
+            <div class="pgrid">
+
+                <!-- SNIPURL featured full-width -->
+                <div class="pc ft rv up d1">
+                    <div class="pcin">
+                        <div>
+                            <div class="pbadge pba">🔗 Featured · Expo Shortlist</div>
+                            <div class="pname">SnipURL</div>
+                            <div class="pstk">Java · Spring Boot · Redis · MySQL · React</div>
+                            <p class="pdesc">A production-grade URL shortening service engineered for performance,
+                                showcased at Chandigarh University's Project Exposition among top student projects
+                                campus-wide.</p>
+                        </div>
+                        <div>
+                            <ul class="pbl">
+                                <li>~20ms redirect latency via cache-aside architecture + Base62 encoding</li>
+                                <li>Distributed rate limiting with Redis; JWT-secured APIs under high-concurrency load
+                                </li>
+                                <li>Geo-enriched analytics pipeline — real-time click trends &amp; country-wise
+                                    distribution</li>
+                                <li>Graceful cache fallback, soft delete strategy, atomic DB operations for zero data
+                                    loss</li>
+                            </ul>
+                            <div class="ptags">
+                                <span class="stag sti">Spring Boot</span>
+                                <span class="stag sta">Redis</span>
+                                <span class="stag stc">MySQL</span>
+                                <span class="stag stp">JWT</span>
+                                <span class="stag sti">React</span>
+                                <span class="stag sta">Base62</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOSPITAL -->
+                <div class="pc rv lf d2">
+                    <div class="pbadge pbc">🏥 Full-Stack · C++</div>
+                    <div class="pname">Hospital Management System</div>
+                    <div class="pstk">C++ · Drogon Framework · MariaDB · React</div>
+                    <p class="pdesc">Full-stack hospital platform handling patients, doctors, appointments, billing, and
+                        pharmacy workflows with a layered REST architecture.</p>
+                    <ul class="pbl">
+                        <li>Layered backend: controllers, services, repositories, DTOs</li>
+                        <li>CRUD APIs with pagination, filtering, validation &amp; efficient SQL queries</li>
+                        <li>Robust error handling, input validation, normalized relational design</li>
+                    </ul>
+                    <div class="ptags">
+                        <span class="stag stc">C++ Drogon</span>
+                        <span class="stag sta">MariaDB</span>
+                        <span class="stag sti">React</span>
+                        <span class="stag stp">REST APIs</span>
+                    </div>
+                </div>
+
+                <!-- DISASTER -->
+                <div class="pc rv rt d3">
+                    <div class="pbadge pbn">🚨 Real-time · Socket.IO</div>
+                    <div class="pname">Disaster Management System</div>
+                    <div class="pstk">React · Node.js · MySQL · Socket.IO</div>
+                    <p class="pdesc">Real-time emergency response platform coordinating 100+ concurrent incidents with
+                        sub-200ms live updates and role-based dashboards.</p>
+                    <ul class="pbl">
+                        <li>Under 200ms latency via Socket.IO live incident broadcasting</li>
+                        <li>Google Maps + OpenWeather API; admin dashboard for 200+ users</li>
+                        <li>Interactive heatmap &amp; resource tracking for ambulances, shelters, teams</li>
+                        <li>Role-based access control: admin vs responder workflows</li>
+                    </ul>
+                    <div class="ptags">
+                        <span class="stag sta">Socket.IO</span>
+                        <span class="stag sti">Node.js</span>
+                        <span class="stag stc">MySQL</span>
+                        <span class="stag stp">JWT</span>
+                        <span class="stag sta">React</span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CERTIFICATIONS ═══ -->
+    <section id="certs">
+        <div class="si">
+            <div class="ey rv up">Verified Learning</div>
+            <h2 class="stitle rv up d1">Certifications</h2>
+            <div class="cegrid">
+                <div class="cecd rv lf d1">
+                    <div class="ceiw ci1">☁️</div>
+                    <div>
+                        <div class="cen">OCI AI Foundations Associate</div>
+                        <div class="cei">Oracle</div>
+                        <div class="cey">2025</div>
+                    </div>
+                </div>
+                <div class="cecd rv up d2">
+                    <div class="ceiw ci2">🎓</div>
+                    <div>
+                        <div class="cen">Cloud Computing</div>
+                        <div class="cei">NPTEL · IIT Kharagpur · Elite Silver</div>
+                        <div class="cey">2025</div>
+                    </div>
+                </div>
+                <div class="cecd rv rt d3">
+                    <div class="ceiw ci3">⚡</div>
+                    <div>
+                        <div class="cen">Mastering C++ Programming</div>
+                        <div class="cei">Codedamn · Novice to Expert</div>
+                        <div class="cey">2025</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ ACHIEVEMENTS ═══ -->
+    <section id="achievements">
+        <div class="si">
+            <div class="ey rv up">Milestones</div>
+            <h2 class="stitle rv up d1">Achievements</h2>
+            <div class="achgrid">
+                <div class="aca rv lf d1">
+                    <span class="acae">🏆</span>
+                    <div class="acat">Project Exposition Shortlist</div>
+                    <div class="acab">SnipURL was shortlisted and showcased at Chandigarh University's Project
+                        Exposition among the top student projects campus-wide.</div>
+                </div>
+                <div class="aca rv up d2">
+                    <span class="acae">📄</span>
+                    <div class="acat">Published Research Paper</div>
+                    <div class="acab">Published <strong style="color:var(--text)">"RFID Based Attendance
+                            System"</strong> through <strong style="color:var(--indigo-l)">Microsoft CMT</strong> —
+                        peer-reviewed and accepted.</div>
+                </div>
+                <div class="aca rv rt d3">
+                    <span class="acae">🤝</span>
+                    <div class="acat">NSS Leadership &amp; Coordination</div>
+                    <div class="acab">Coordinated team activities during NSS camps, developing leadership, teamwork and
+                        event management capabilities.</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ CONTACT ═══ -->
+    <section id="contact">
+        <div class="conti">
+            <div class="ey rv up">Let's Connect</div>
+            <h2 class="stitle rv up d1">Get in Touch</h2>
+            <p class="csub rv up d2">Looking for SDE opportunities and exciting engineering challenges. My inbox is
+                always open — let's build something great together.</p>
+            <div class="caw rv sc2 d2">
+                <div class="crng crng1"></div>
+                <div class="crng crng2"></div>
+                <div class="crng crng3"></div>
+                <div class="cac">GS</div>
+            </div>
+            <div class="clinks rv up d3">
+                <a class="cl2" href="mailto:govindsharma0476@gmail.com">
+                    <div class="clico clico1">📧</div>
+                    <div>
+                        <div class="cll">Email</div>
+                        <div class="clv">govindsharma0476@gmail.com</div>
+                    </div>
+                </a>
+                <a class="cl2" href="https://www.linkedin.com/in/govindsharma0753" target="_blank" rel="noopener">
+                    <div class="clico clico2">💼</div>
+                    <div>
+                        <div class="cll">LinkedIn</div>
+                        <div class="clv">govindsharma0753</div>
+                    </div>
+                </a>
+                <a class="cl2" href="https://github.com/govind927" target="_blank" rel="noopener">
+                    <div class="clico clico3">🐙</div>
+                    <div>
+                        <div class="cll">GitHub</div>
+                        <div class="clv">govind927</div>
+                    </div>
+                </a>
+                <a class="cl2" href="tel:+919050897814">
+                    <div class="clico clico4">📱</div>
+                    <div>
+                        <div class="cll">Phone</div>
+                        <div class="clv">+91-9050897814</div>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div>Designed &amp; coded by <span>Govind Sharma</span> · 2025</div>
+        <div class="fl">
+            <a href="https://github.com/govind927" target="_blank">GitHub</a>
+            <a href="https://www.linkedin.com/in/govindsharma0753" target="_blank">LinkedIn</a>
+            <a href="mailto:govindsharma0476@gmail.com">Email</a>
+        </div>
+    </footer>
+
+    <script>
+        /* ── LOADER ──────────────────────────────── */
+        window.addEventListener('load', () => {
+            setTimeout(() => document.getElementById('loader').classList.add('out'), 1700);
+        });
+
+        /* ── CUSTOM CURSOR ───────────────────────── */
+        const cd = document.getElementById('cd'), cr = document.getElementById('cr');
+        let mx = -200, my = -200, rx = -200, ry = -200;
+        document.addEventListener('mousemove', e => {
+            mx = e.clientX; my = e.clientY;
+            cd.style.left = mx + 'px'; cd.style.top = my + 'px';
+        });
+        (function loop() {
+            rx += (mx - rx) * 0.10; ry += (my - ry) * 0.10;
+            cr.style.left = rx + 'px'; cr.style.top = ry + 'px';
+            requestAnimationFrame(loop);
+        })();
+        document.querySelectorAll('a,button,.pc,.cecd,.aca,.cl2,.btn').forEach(el => {
+            el.addEventListener('mouseenter', () => document.body.classList.add('ch'));
+            el.addEventListener('mouseleave', () => document.body.classList.remove('ch'));
+        });
+
+        /* ── PARTICLE CANVAS ─────────────────────── */
+        const canvas = document.getElementById('bgc');
+        const ctx = canvas.getContext('2d');
+        const PAL = ['#4f3ef5', '#ff1f6e', '#00d4ff', '#ffb300', '#7c6dfa', '#ff5a96', '#6ee8ff'];
+        let W, H, pts = [];
+
+        function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight }
+        resize(); window.addEventListener('resize', () => { resize(); rebuildPts() });
+
+        class Pt {
+            constructor() {
+                this.x = Math.random() * W; this.y = Math.random() * H;
+                this.vx = (Math.random() - .5) * 0.45; this.vy = (Math.random() - .5) * 0.45;
+                this.r = Math.random() * 2 + 0.8;
+                this.color = PAL[Math.floor(Math.random() * PAL.length)];
+                this.a = Math.random() * 0.5 + 0.3;
+            }
+            tick() {
+                this.x += this.vx; this.y += this.vy;
+                if (this.x < 0 || this.x > W) this.vx *= -1;
+                if (this.y < 0 || this.y > H) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = this.color; ctx.globalAlpha = this.a; ctx.fill();
+            }
+        }
+
+        function rebuildPts() {
+            const n = Math.min(90, Math.floor(W * H / 13000));
+            pts = []; for (let i = 0; i < n; i++)pts.push(new Pt());
+        }
+        rebuildPts();
+
+        function drawFrame() {
+            ctx.clearRect(0, 0, W, H);
+            // connections
+            for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                    const dx = pts[i].x - pts[j].x, dy = pts[i].y - pts[j].y;
+                    const d = Math.sqrt(dx * dx + dy * dy);
+                    if (d < 155) {
+                        ctx.beginPath(); ctx.moveTo(pts[i].x, pts[i].y); ctx.lineTo(pts[j].x, pts[j].y);
+                        ctx.strokeStyle = pts[i].color; ctx.globalAlpha = (1 - d / 155) * 0.18; ctx.lineWidth = 0.85; ctx.stroke();
+                    }
+                }
+            }
+            pts.forEach(p => { p.tick(); p.draw() });
+            ctx.globalAlpha = 1;
+            requestAnimationFrame(drawFrame);
+        }
+        drawFrame();
+
+        /* ── NAV ─────────────────────────────────── */
+        const nav = document.getElementById('nav');
+        window.addEventListener('scroll', () => nav.classList.toggle('sc', scrollY > 60));
+
+        /* ── HAMBURGER ───────────────────────────── */
+        const hbg = document.getElementById('hbg'), mm = document.getElementById('mm');
+        hbg.addEventListener('click', () => { hbg.classList.toggle('op'); mm.classList.toggle('op') });
+        mm.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { hbg.classList.remove('op'); mm.classList.remove('op') }));
+
+        /* ── SCROLL REVEAL ───────────────────────── */
+        const rvEls = document.querySelectorAll('.rv');
+        const rvObs = new IntersectionObserver(entries => {
+            entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('vis'); rvObs.unobserve(e.target) } });
+        }, { threshold: 0.12 });
+        rvEls.forEach(el => rvObs.observe(el));
+
+        /* ── SKILL BARS ──────────────────────────── */
+        const bars = document.querySelectorAll('.bf');
+        const bObs = new IntersectionObserver(entries => {
+            entries.forEach(e => {
+                if (e.isIntersecting) { e.target.style.width = e.target.dataset.w + '%'; bObs.unobserve(e.target) }
+            });
+        }, { threshold: 0.4 });
+        bars.forEach(b => bObs.observe(b));
+
+        /* ── MARQUEE ─────────────────────────────── */
+        const MQS = [
+            'Spring Boot', 'Redis', 'MySQL', 'React', 'Node.js', 'C++ Drogon',
+            'Docker', 'JWT Auth', 'Socket.IO', 'MongoDB', 'Oracle Cloud',
+            'System Design', 'Linux Ubuntu', 'MariaDB', 'DSA', 'Git & GitHub',
+            'REST APIs', 'NPTEL Elite Silver', 'OCI AI Certified',
+            'Chandigarh University', 'Base62 Encoding', 'Cache-Aside',
+        ];
+        const mqt = document.getElementById('mqt');
+        const row = MQS.map(t => `<div class="mqi"><span class="mqd"></span><span>${t}</span></div>`).join('');
+        mqt.innerHTML = row + row; // duplicate for seamless loop
+
+
+    </script>
+</body>
+
+</html>
